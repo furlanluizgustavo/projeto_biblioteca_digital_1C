@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Biblioteca Digital 1-C</title>
+<style>
+body { font-family: Arial, sans-serif; background: #121212; color: #eee; margin:0; padding:20px; }
+h1 { text-align:center; color:#f1f1f1; }
+#search { width:100%; padding:10px; margin-bottom:20px; border-radius:8px; border:none; background:#1e1e1e; color:#eee; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:20px; }
+.card { perspective:1000px; }
+.card-inner { position:relative; width:100%; height:300px; transform-style:preserve-3d; transition:transform 0.8s; cursor:pointer; }
+.card:hover .card-inner { transform:rotateY(180deg); }
+.card-front, .card-back { position:absolute; width:100%; height:100%; backface-visibility:hidden; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; justify-content:center; align-items:center; box-shadow:0 4px 10px rgba(0,0,0,0.6); padding:15px; }
+.card-front { background:#222; color:#fff; }
+.card-front img { max-width:100%; max-height:120px; margin-bottom:10px; border-radius:8px; object-fit:cover; }
+.card-front h3 { margin:10px 0 5px; }
+.card-front p { font-size:0.9em; color:#bbb; }
+.card-back { background:#333; color:#fff; transform:rotateY(180deg); text-align:center; }
+.card-back p { font-size:0.9em; color:#ccc; margin-bottom:10px; }
+.card-back button { background:#444; color:#fff; border:none; padding:8px 12px; margin:5px; border-radius:6px; cursor:pointer; }
+.card-back button:hover { background:#666; }
+#readerModal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); }
+#readerContent { position:relative; width:80%; height:80%; margin:5% auto; background:#1e1e1e; border-radius:10px; overflow:auto; padding:20px; box-sizing:border-box; }
+#readerContent iframe { width:100%; height:100%; border:none; background:#000; }
+#closeReader { position:absolute; top:5px; right:10px; cursor:pointer; background:crimson; color:#fff; padding:5px 10px; border:none; border-radius:5px; }
+</style>
+</head>
+<body>
+<h1>📚 Biblioteca Digital 1-C</h1>
+<input type="text" id="search" placeholder="Buscar livros...">
+<div id="bookList" class="grid"></div>
+
+<!-- Modal PDF -->
+<div id="readerModal">
+  <div id="readerContent">
+    <button id="closeReader">Fechar</button>
+    <iframe id="pdfViewer"></iframe>
+  </div>
+</div>
+
+<script>
+// Lista de livros
+const books = [
+  {title:"Harry Potter e a Pedra Filosofal", author:"J. K. Rowling", pdf:"pdfs/livro1.pdf", image:"images/capa1.jpg"},
+  {title:"Memórias Póstumas de Brás Cubas ", author:"Machado de Assis", pdf:"pdfs/livro2.pdf", image:"images/capa2.jpg"},
+  {title:"A Arte da Guerra", author:"Sun Tzu", pdf:"pdfs/livro3.pdf", image:"images/capa3.jpg"},
+  {title:"A Cartomante", author:"Machado de Assis", pdf:"pdfs/livro4.pdf", image:"images/capa4.jpg"},
+  {title:"Dom Casmurro", author:"Machado de Assis", pdf:"pdfs/livro5.pdf", image:"images/capa5.jpg"},
+  {title:"Noite na Taverna", author:"José de Alencar", pdf:"pdfs/livro6.pdf", image:"images/capa6.jpg"},
+  {title:"O Alienista", author:"Machado de Assis", pdf:"pdfs/livro7.pdf", image:"images/capa7.jpg"},
+  {title:"O Milhagre da Manhã", author:"Hal Elrod", pdf:"pdfs/livro8.pdf", image:"images/capa8.jpg"},
+  {title:"Helena", author:"MAchado de Assis", pdf:"pdfs/livro9.pdf", image:"images/capa9.jpg"},
+  {title:"Romeu e Julieta", author:"Willian Shakespare", pdf:"pdfs/livro10.pdf", image:"images/capa10.jpg"},
+ 
+];
+
+const bookList = document.getElementById("bookList");
+const search = document.getElementById("search");
+const readerModal = document.getElementById("readerModal");
+const pdfViewer = document.getElementById("pdfViewer");
+const closeReader = document.getElementById("closeReader");
+
+function renderBooks(filter=""){
+  bookList.innerHTML="";
+  books.forEach((book, index)=>{
+    if(book.title.toLowerCase().includes(filter.toLowerCase())){
+      const div=document.createElement("div");
+      div.className="card";
+      div.innerHTML=`
+        <div class="card-inner">
+          <div class="card-front">
+            ${book.image?`<img src='${book.image}'>`:""}
+            <h3>${book.title}</h3>
+            <p>${book.author}</p>
+          </div>
+          <div class="card-back">
+            <p>${book.synopsis}</p>
+            <button onclick="openPDF(${index})">📖 Abrir</button>
+          </div>
+        </div>`;
+      bookList.appendChild(div);
+    }
+  });
+}
+
+function openPDF(index){
+  pdfViewer.src = books[index].pdf;
+  readerModal.style.display="block";
+}
+
+closeReader.onclick=()=>{ readerModal.style.display="none"; pdfViewer.src=""; }
+
+search.addEventListener("input", e=>renderBooks(e.target.value));
+
+renderBooks();
+</script>
+</body>
+</html>
+
